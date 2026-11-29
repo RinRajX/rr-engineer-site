@@ -7204,20 +7204,24 @@ html.mob #rrQjBtn span.k{display:none}
 #rrCmdKList{max-height:min(58vh,410px);overflow-y:auto;padding:6px}
 .rr-ck-it{
   display:flex;align-items:center;justify-content:space-between;gap:12px;
-  padding:9px 12px;border-radius:9px;cursor:pointer;color:#e2e8f0;background:transparent;
-  transition:background .12s,color .12s;
+  padding:8px 11px;border-radius:9px;cursor:pointer;color:#e2e8f0;background:transparent;
+  border:1px solid transparent;transition:background .12s,color .12s,border-color .12s;
 }
-.rr-ck-it:hover,.rr-ck-it.act{background:#e2e8f0!important;color:#0f172a!important}
+.rr-ck-it:hover:not(.act){background:#000!important;color:#fff!important;border-color:#fff!important}
+.rr-ck-it.act,.rr-ck-it.act:hover{background:#fff!important;color:#000!important;border-color:#fff!important}
 .rr-ck-main{min-width:0;flex:1;display:block;background:transparent!important;padding:0!important}
 .rr-ck-title{font-weight:600;font-size:13.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f1f5f9}
 .rr-ck-sub{font-size:11.5px;line-height:1.35;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
-.rr-ck-it:hover .rr-ck-title,.rr-ck-it.act .rr-ck-title{color:#000!important}
-.rr-ck-it:hover .rr-ck-sub,.rr-ck-it.act .rr-ck-sub{color:#334155!important}
+.rr-ck-it:hover:not(.act) .rr-ck-title{color:#fff!important}
+.rr-ck-it:hover:not(.act) .rr-ck-sub{color:#cbd5e1!important}
+.rr-ck-it.act .rr-ck-title,.rr-ck-it.act:hover .rr-ck-title{color:#000!important}
+.rr-ck-it.act .rr-ck-sub,.rr-ck-it.act:hover .rr-ck-sub{color:#334155!important}
 .rr-ck-bdg{
   flex:none;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:999px;
   background:rgba(255,255,255,.12);color:#e2e8f0;text-transform:uppercase;letter-spacing:.3px;
 }
-.rr-ck-it:hover .rr-ck-bdg,.rr-ck-it.act .rr-ck-bdg{background:rgba(15,23,42,.12)!important;color:#000!important}
+.rr-ck-it:hover:not(.act) .rr-ck-bdg{background:rgba(255,255,255,.18)!important;color:#fff!important}
+.rr-ck-it.act .rr-ck-bdg,.rr-ck-it.act:hover .rr-ck-bdg{background:rgba(0,0,0,.1)!important;color:#000!important}
 #rrCmdKFoot{
   padding:7px 14px;border-top:1px solid #232a3b;font-size:11.5px;color:#94a3b8;
   display:flex;justify-content:space-between;gap:8px;
