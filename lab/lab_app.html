@@ -10,7 +10,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<script>(function(){try{var t=window.localStorage;if(t)return}catch(e){}try{var M={},P={getItem:function(k){k=String(k);return Object.prototype.hasOwnProperty.call(M,k)?M[k]:null},setItem:function(k,v){M[String(k)]=String(v)},removeItem:function(k){delete M[String(k)]},clear:function(){M={}},key:function(i){var a=Object.keys(M);return a[i]||null}};Object.defineProperty(P,"length",{get:function(){return Object.keys(M).length}});var ls=Object.create(P);Object.defineProperty(window,"localStorage",{configurable:true,get:function(){return ls}})}catch(z){}})();window.__RR_VER="v2.0-lab-w1";window.__getRRBridge=function(){try{if(window.RRAndroid)return window.RRAndroid;if(window.parent&&window.parent!==window&&window.parent.RRAndroid)return window.parent.RRAndroid}catch(e){}return null};</script>
+<script>(function(){try{var t=window.localStorage;if(t)return}catch(e){}try{var M={},P={getItem:function(k){k=String(k);return Object.prototype.hasOwnProperty.call(M,k)?M[k]:null},setItem:function(k,v){M[String(k)]=String(v)},removeItem:function(k){delete M[String(k)]},clear:function(){M={}},key:function(i){var a=Object.keys(M);return a[i]||null}};Object.defineProperty(P,"length",{get:function(){return Object.keys(M).length}});var ls=Object.create(P);Object.defineProperty(window,"localStorage",{configurable:true,get:function(){return ls}})}catch(z){}})();window.__RR_VER="v2.0-lab-w2";window.__getRRBridge=function(){try{if(window.RRAndroid)return window.RRAndroid;if(window.parent&&window.parent!==window&&window.parent.RRAndroid)return window.parent.RRAndroid}catch(e){}return null};</script>
 <script id="rrLabShim">
 (function(){
   var LIB_META = JSON.stringify({
@@ -18,10 +18,10 @@
     categories:["Script","Image","Video","Productivity"],
     _entry_order:["p1","p2","p3","p4"], _archived_order:[]
   });
-  var P1 = JSON.stringify({id:"p1",title:"Viral Hook Generator",category:"Script",tags:["youtube","hooks"],content:"Generate 5 scroll-stopping hooks for the topic: [TOPIC] in a [TONE] tone for [AUDIENCE]. Keep each under 12 words.",version:1,created_on:"2026-11-29"});
-  var P2 = JSON.stringify({id:"p2",title:"Cinematic Image Prompt",category:"Image",tags:["visuals","lighting"],content:"Ultra-clean 35mm editorial portrait of [SUBJECT], natural window light, [MOOD] atmosphere, shallow depth of field.",version:1,created_on:"2026-11-29"});
-  var P3 = JSON.stringify({id:"p3",title:"Daily MindSpace Cleanup",category:"Productivity",tags:["mindspace","review"],content:"Group my inbox notes into Work, Health, Wealth, and Archive anything completed.",version:1,created_on:"2026-11-29"});
-  var P4 = JSON.stringify({id:"p4",title:"Omni Flash Motion Prompt",category:"Video",tags:["video","motion"],content:"Smooth slow [CAMERA_MOVE], subtle hair and fabric motion on [SUBJECT], steady camera, 24fps.",version:1,created_on:"2026-11-29"});
+  var P1 = JSON.stringify({uid:"p1",id:"p1",title:"Viral Hook Generator",category:"Script",tags:["youtube","hooks"],content:"Generate 5 scroll-stopping hooks for the topic: [TOPIC] in a [TONE] tone for [AUDIENCE]. Keep each under 12 words.",version:1,created_on:"2026-11-29"});
+  var P2 = JSON.stringify({uid:"p2",id:"p2",title:"Cinematic Image Prompt",category:"Image",tags:["visuals","lighting"],content:"Ultra-clean 35mm editorial portrait of [SUBJECT], natural window light, [MOOD] atmosphere, shallow depth of field.",version:1,created_on:"2026-11-29"});
+  var P3 = JSON.stringify({uid:"p3",id:"p3",title:"Daily MindSpace Cleanup",category:"Productivity",tags:["mindspace","review"],content:"Group my inbox notes into Work, Health, Wealth, and Archive anything completed.",version:1,created_on:"2026-11-29"});
+  var P4 = JSON.stringify({uid:"p4",id:"p4",title:"Omni Flash Motion Prompt",category:"Video",tags:["video","motion"],content:"Smooth slow [CAMERA_MOVE], subtle hair and fabric motion on [SUBJECT], steady camera, 24fps.",version:1,created_on:"2026-11-29"});
 
   var DB = {
     spreadsheetId: "PREVIEW_LAB_DUMMY",
@@ -73,10 +73,10 @@
       Library: [
         ["Key","Kind","Updated","Data"],
         ["meta","meta","2026-11-29",LIB_META],
-        ["e:p1","entry","2026-11-29",P1],
-        ["e:p2","entry","2026-11-29",P2],
-        ["e:p3","entry","2026-11-29",P3],
-        ["e:p4","entry","2026-11-29",P4]
+        ["entry:p1","prompt","2026-11-29",P1],
+        ["entry:p2","prompt","2026-11-29",P2],
+        ["entry:p3","prompt","2026-11-29",P3],
+        ["entry:p4","prompt","2026-11-29",P4]
       ],
       Changes: [["Date","ItemID","Field","Old","New","Action"]],
       Files: [["FileID","ItemID","Name","Mime","DriveID","Added","Meta"]],
@@ -129,6 +129,7 @@
     }
     return {replies:[]};
   }
+  window.__rrLabDB = DB;
   window.claude = {
     use: async function(name){
       if(name==="mcp") return {callTool: async function(s,n,i){
@@ -138,6 +139,435 @@
       }};
       if(name==="downloads") return {save: async function(){}};
       return null;
+    }
+  };
+})();
+</script>
+<script id="rrSpeedAndOutbox">
+(function(){
+  if(window.__rrSpeed)return;
+  var BOOT_T0 = (typeof performance!=="undefined"&&performance.now)?performance.now():Date.now();
+  var nowMs = function(){return (typeof performance!=="undefined"&&performance.now)?performance.now():Date.now()};
+  var IS_LAB = false;
+  try{IS_LAB = location.pathname.indexOf("/lab/")!==-1 || /lab_app\.html/i.test(location.pathname)}catch(e){}
+  var NS = IS_LAB ? "lab:" : "live:";
+
+  /* ---- 1. Sandbox-Safe IndexedDB + In-Memory Mirror (RRStore) ---- */
+  var MEM_KV = Object.create(null);
+  var MEM_OUTBOX = [];
+  var idbAvail = false, dbInst = null;
+
+  function clone(v){return v===undefined?undefined:JSON.parse(JSON.stringify(v))}
+
+  var hydrateReady = (function initIDB(){
+    return new Promise(function(resolve){
+      var idb = null;
+      try{idb = window.indexedDB}catch(e){idb = null}
+      if(!idb){resolve(false);return}
+      var req;
+      try{req = idb.open("rr_speed_v2", 1)}catch(e){resolve(false);return}
+      var settled = false;
+      function done(ok){if(!settled){settled=true;resolve(ok)}}
+      var timer = setTimeout(function(){done(false)}, 600);
+      req.onupgradeneeded = function(ev){
+        var db = ev.target.result;
+        if(!db.objectStoreNames.contains("kv")) db.createObjectStore("kv");
+        if(!db.objectStoreNames.contains("outbox")) db.createObjectStore("outbox", {keyPath:"id"});
+      };
+      req.onerror = function(){clearTimeout(timer);done(false)};
+      req.onsuccess = function(ev){
+        dbInst = ev.target.result;
+        idbAvail = true;
+        try{
+          var tx = dbInst.transaction(["kv","outbox"], "readonly");
+          var kvStore = tx.objectStore("kv");
+          var obStore = tx.objectStore("outbox");
+          var r1 = kvStore.openCursor();
+          r1.onsuccess = function(e2){
+            var cur = e2.target.result;
+            if(cur){
+              if(String(cur.key).indexOf(NS)===0) MEM_KV[cur.key] = cur.value;
+              cur.continue();
+            }
+          };
+          var r2 = obStore.getAll();
+          r2.onsuccess = function(e3){
+            var all = e3.target.result || [];
+            MEM_OUTBOX = all.filter(function(x){return x && x.ns === NS}).sort(function(a,b){return a.seq - b.seq});
+          };
+          tx.oncomplete = function(){clearTimeout(timer);done(true)};
+          tx.onerror = function(){clearTimeout(timer);done(true)};
+        }catch(err){clearTimeout(timer);done(false)}
+      };
+    });
+  })();
+
+  function idbPutKv(key, val){
+    MEM_KV[key] = clone(val);
+    if(!dbInst) return;
+    try{var tx=dbInst.transaction("kv","readwrite");tx.objectStore("kv").put(MEM_KV[key], key)}catch(e){}
+  }
+  function idbPutOutbox(item){
+    if(!dbInst) return;
+    try{var tx=dbInst.transaction("outbox","readwrite");tx.objectStore("outbox").put(clone(item))}catch(e){}
+  }
+  function idbDelOutbox(id){
+    if(!dbInst) return;
+    try{var tx=dbInst.transaction("outbox","readwrite");tx.objectStore("outbox").delete(id)}catch(e){}
+  }
+
+  /* ---- 2. Range Helpers & Optimistic Cache Patcher ---- */
+  function colIdx(s){var n=0;s=String(s||"").toUpperCase();for(var i=0;i<s.length;i++)n=n*26+(s.charCodeAt(i)-64);return n-1}
+  function parseA1(rng){
+    var m = String(rng||"").match(/^(?:'([^']+)'|([^!]+))!?(.*)$/);
+    var sheet = m ? (m[1]||m[2]||"Registry") : "Registry";
+    var a1 = m ? (m[3]||"") : "";
+    var r1=0, c1=0, r2=0, c2=0;
+    if(a1){
+      var parts = a1.split(":");
+      var p1 = parts[0].match(/^([A-Za-z]*)(\d*)$/);
+      var p2 = (parts[1]||parts[0]).match(/^([A-Za-z]*)(\d*)$/);
+      if(p1){c1 = p1[1]?colIdx(p1[1]):0; r1 = p1[2]?parseInt(p1[2],10)-1:0}
+      if(p2){c2 = p2[1]?colIdx(p2[1]):c1; r2 = p2[2]?parseInt(p2[2],10)-1:r1}
+    }
+    return {sheet:sheet, a1:a1, r1:r1, c1:c1, r2:r2, c2:c2};
+  }
+  function normCell(v){
+    var s = v==null ? "" : String(v);
+    return s.charAt(0)==="'" ? s.slice(1) : s;
+  }
+  function normRowSig(row){
+    var out = [];
+    for(var i=0;i<16;i++) out.push(normCell((row||[])[i]));
+    return JSON.stringify(out);
+  }
+  function hmNow(){
+    var d = new Date();
+    return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+  }
+  function showToast(msg){
+    try{var t=document.getElementById("toast");if(t){t.textContent=msg;t.classList.add("on");setTimeout(function(){t.classList.remove("on")},3800)}}catch(e){}
+  }
+  function updateBadgeStatus(txt){
+    try{var s=document.getElementById("stxt");if(s&&txt)s.textContent=txt}catch(e){}
+  }
+
+  function findCachedSheetKeys(sheetName){
+    return Object.keys(MEM_KV).filter(function(k){
+      if(k.indexOf(NS+"range:")!==0) return false;
+      var rng = k.slice((NS+"range:").length);
+      return parseA1(rng).sheet === sheetName;
+    });
+  }
+
+  function getBaseRowFromCache(sheetName, rowIndex0){
+    var keys = findCachedSheetKeys(sheetName);
+    for(var i=0;i<keys.length;i++){
+      var p = parseA1(keys[i].slice((NS+"range:").length));
+      var v = MEM_KV[keys[i]] && MEM_KV[keys[i]].values;
+      if(Array.isArray(v) && rowIndex0 >= p.r1 && (rowIndex0 - p.r1) < v.length){
+        return clone(v[rowIndex0 - p.r1]);
+      }
+    }
+    return null;
+  }
+
+  function patchLocalSheetCache(op, input){
+    if(!input || !input.range) return;
+    var target = parseA1(input.range);
+    var keys = findCachedSheetKeys(target.sheet);
+    keys.forEach(function(k){
+      var p = parseA1(k.slice((NS+"range:").length));
+      if(p.r1 !== 0 || p.c1 !== 0) return;
+      var payload = clone(MEM_KV[k]);
+      if(!payload || !Array.isArray(payload.values)) return;
+      var arr = payload.values;
+      var vals = (input.values || []).map(function(row){return (row||[]).map(normCell)});
+      if(op === "update_values"){
+        for(var i=0;i<vals.length;i++){
+          var r = target.r1 + i;
+          while(arr.length <= r) arr.push([]);
+          for(var j=0;j<vals[i].length;j++){
+            var c = target.c1 + j;
+            while(arr[r].length <= c) arr[r].push("");
+            arr[r][c] = vals[i][j];
+          }
+        }
+        idbPutKv(k, payload);
+      } else if(op === "append_values"){
+        vals.forEach(function(row){arr.push(row)});
+        idbPutKv(k, payload);
+      }
+    });
+  }
+
+  /* ---- 3. Speed & Outbox Engine Wrapping window.claude.use("mcp") ---- */
+  var stats = {
+    namespace: NS,
+    cacheHits: 0,
+    cacheMisses: 0,
+    offlineReads: 0,
+    bgRefreshes: 0,
+    lastWarmBootMs: null,
+    conflictsSaved: 0,
+    simulatedOffline: false,
+    swScope: null
+  };
+  var seqCounter = Date.now();
+  var flushing = false;
+  var bgTimers = Object.create(null);
+
+  function isOfflineNow(){
+    if(stats.simulatedOffline) return true;
+    try{if(navigator.onLine === false) return true}catch(e){}
+    return false;
+  }
+
+  function enqueueMutation(op, input, baseRow, rowNum){
+    var item = {
+      id: "ob_" + (++seqCounter) + "_" + Math.random().toString(36).slice(2,6),
+      seq: seqCounter,
+      ns: NS,
+      op: op,
+      input: clone(input),
+      baseRow: baseRow ? clone(baseRow) : null,
+      rowNum: rowNum || 0,
+      queuedAt: new Date().toISOString()
+    };
+    MEM_OUTBOX.push(item);
+    idbPutOutbox(item);
+    patchLocalSheetCache(op, input);
+    updateBadgeStatus("Saved offline (queued: " + MEM_OUTBOX.length + ")");
+    return item;
+  }
+
+  async function flushOutbox(rawMcp){
+    if(flushing || !MEM_OUTBOX.length || isOfflineNow() || !rawMcp) return {flushed:0, remaining:MEM_OUTBOX.length};
+    flushing = true;
+    var flushedCount = 0;
+    try{
+      while(MEM_OUTBOX.length && !isOfflineNow()){
+        var item = MEM_OUTBOX[0];
+        // Conflict check for single-row Registry!A<row>:P<row> edits ("keep both copies on conflict")
+        var regMatch = (item.op === "update_values" && item.input) ? /^Registry!A(\d+):P\1$/i.exec(String(item.input.range||"")) : null;
+        if(regMatch && item.baseRow && item.input.values && item.input.values[0]){
+          var rNum = parseInt(regMatch[1], 10);
+          var liveRes = await rawMcp.callTool("Google Sheets", "get_values", {
+            spreadsheetId: item.input.spreadsheetId,
+            range: "Registry!A" + rNum + ":P" + rNum
+          });
+          var livePayload = liveRes && liveRes.payload !== undefined ? liveRes.payload : liveRes;
+          var liveRow = (livePayload && livePayload.values && livePayload.values[0]) ? livePayload.values[0] : null;
+          var newRow = item.input.values[0];
+          if(liveRow && normRowSig(liveRow) !== normRowSig(item.baseRow) && normRowSig(liveRow) !== normRowSig(newRow)){
+            // CONFLICT DETECTED -> Keep liveRow untouched AND append a "(Conflict copy)" row!
+            var idColRes = await rawMcp.callTool("Google Sheets", "get_values", {
+              spreadsheetId: item.input.spreadsheetId,
+              range: "Registry!A1:A4000"
+            });
+            var idVals = ((idColRes && idColRes.payload) || idColRes || {}).values || [];
+            var maxN = 0;
+            for(var k=1;k<idVals.length;k++){
+              var n = parseInt(String((idVals[k]&&idVals[k][0])||"").replace(/\D/g,""),10);
+              if(!isNaN(n) && n > maxN) maxN = n;
+            }
+            var conflictId = "RR-" + String(maxN + 1).padStart(3, "0");
+            var dupRow = newRow.slice();
+            while(dupRow.length < 16) dupRow.push("");
+            dupRow[0] = conflictId;
+            dupRow[1] = normCell(dupRow[1]) + " (Conflict copy · " + hmNow() + ")";
+            var oldTags = normCell(dupRow[8]);
+            dupRow[8] = oldTags ? (oldTags + ", conflict-copy") : "conflict-copy";
+            await rawMcp.callTool("Google Sheets", "append_values", {
+              spreadsheetId: item.input.spreadsheetId,
+              range: "Registry!A1",
+              values: [dupRow]
+            });
+            stats.conflictsSaved++;
+            MEM_OUTBOX.shift();
+            idbDelOutbox(item.id);
+            flushedCount++;
+            // Refresh Registry cache from server so both copies appear cleanly!
+            var freshReg = await rawMcp.callTool("Google Sheets", "get_values", {
+              spreadsheetId: item.input.spreadsheetId,
+              range: "Registry!A1:P4000"
+            });
+            if(freshReg && freshReg.payload) idbPutKv(NS + "range:Registry!A1:P4000", freshReg.payload);
+            showToast("Conflict detected: kept both copies (" + conflictId + ")");
+            continue;
+          }
+        }
+        // Standard replay when no conflict
+        await rawMcp.callTool("Google Sheets", item.op, item.input);
+        MEM_OUTBOX.shift();
+        idbDelOutbox(item.id);
+        flushedCount++;
+      }
+      if(flushedCount > 0){
+        updateBadgeStatus("Synced " + hmNow());
+        try{if(typeof window.__rrBgReload === "function") window.__rrBgReload()}catch(e){}
+      }
+    }catch(err){
+      // Network dropped mid-flush; leave remaining items safely in outbox
+    }finally{
+      flushing = false;
+    }
+    return {flushed:flushedCount, remaining:MEM_OUTBOX.length, conflictsSaved:stats.conflictsSaved};
+  }
+
+  var lastRawMcp = null;
+  function wrapMcp(rawMcp){
+    if(!rawMcp || rawMcp.__rrWrapped) return rawMcp;
+    lastRawMcp = rawMcp;
+    var wrapped = {
+      __rrWrapped: true,
+      callTool: async function(server, name, input, opts){
+        if(server !== "Google Sheets") return rawMcp.callTool(server, name, input, opts);
+        await hydrateReady;
+
+        // READS: Instant <100ms Warm Boot + Offline Read Support
+        if(name === "get_values" || name === "get_spreadsheet"){
+          var cacheKey = name === "get_spreadsheet" ? (NS + "meta") : (NS + "range:" + String((input&&input.range)||""));
+          var cached = MEM_KV[cacheKey];
+
+          if(isOfflineNow()){
+            if(cached){
+              stats.offlineReads++;
+              return {payload: clone(cached)};
+            }
+            throw {code:"server_unavailable", message:"Offline and not yet cached locally."};
+          }
+
+          // If outbox has pending local edits, serve optimistic local cache directly so un-flushed edits stay visible!
+          if(MEM_OUTBOX.length > 0 && cached){
+            stats.cacheHits++;
+            flushOutbox(rawMcp);
+            return {payload: clone(cached)};
+          }
+
+          if(cached){
+            stats.cacheHits++;
+            if(stats.lastWarmBootMs === null && String((input&&input.range)||"").indexOf("Registry!")===0){
+              stats.lastWarmBootMs = Math.max(1, Math.round(nowMs() - BOOT_T0));
+            }
+            // Stale-while-revalidate in background
+            clearTimeout(bgTimers[cacheKey]);
+            bgTimers[cacheKey] = setTimeout(function(){
+              if(isOfflineNow() || MEM_OUTBOX.length > 0) return;
+              rawMcp.callTool(server, name, input, opts).then(function(res){
+                var p = res && res.payload !== undefined ? res.payload : res;
+                if(p && JSON.stringify(p) !== JSON.stringify(MEM_KV[cacheKey])){
+                  idbPutKv(cacheKey, p);
+                  stats.bgRefreshes++;
+                  try{if(typeof window.__rrBgReload === "function") window.__rrBgReload()}catch(e){}
+                }
+              }).catch(function(){});
+            }, 60);
+            return {payload: clone(cached)};
+          }
+
+          // Cold boot miss -> fetch network & populate IndexedDB cache
+          stats.cacheMisses++;
+          try{
+            var netRes = await rawMcp.callTool(server, name, input, opts);
+            var netPayload = netRes && netRes.payload !== undefined ? netRes.payload : netRes;
+            if(netPayload) idbPutKv(cacheKey, netPayload);
+            return netRes;
+          }catch(err){
+            if(cached) return {payload: clone(cached)};
+            throw err;
+          }
+        }
+
+        // WRITES: Optimistic Cache + Conflict-Safe Offline Outbox
+        if(name === "update_values" || name === "append_values" || name === "update_spreadsheet"){
+          var baseRow = null, rowNum = 0;
+          var rm = input ? /^Registry!A(\d+):P\1$/i.exec(String(input.range||"")) : null;
+          if(name === "update_values" && rm){
+            rowNum = parseInt(rm[1], 10);
+            baseRow = getBaseRowFromCache("Registry", rowNum - 1);
+          }
+
+          if(isOfflineNow() || MEM_OUTBOX.length > 0){
+            enqueueMutation(name, input, baseRow, rowNum);
+            if(!isOfflineNow()) flushOutbox(rawMcp);
+            return {payload: {updatedCells: 1, updates:{updatedRows: 1}}};
+          }
+
+          try{
+            var writeRes = await rawMcp.callTool(server, name, input, opts);
+            patchLocalSheetCache(name, input);
+            return writeRes;
+          }catch(err){
+            if(err && (err.code === "server_unavailable" || /network|fetch|reach/i.test(String(err.message||"")))){
+              enqueueMutation(name, input, baseRow, rowNum);
+              return {payload: {updatedCells: 1, updates:{updatedRows: 1}}};
+            }
+            throw err;
+          }
+        }
+
+        return rawMcp.callTool(server, name, input, opts);
+      }
+    };
+    return wrapped;
+  }
+
+  function hookClaude(){
+    if(!window.claude || !window.claude.use || window.claude.__rrHooked) return;
+    var origUse = window.claude.use.bind(window.claude);
+    window.claude.use = async function(kind){
+      var res = await origUse(kind);
+      if(kind === "mcp" && res) return wrapMcp(res);
+      return res;
+    };
+    window.claude.__rrHooked = true;
+  }
+  hookClaude();
+  document.addEventListener("DOMContentLoaded", hookClaude);
+
+  window.addEventListener("online", function(){
+    if(lastRawMcp) flushOutbox(lastRawMcp);
+  });
+
+  /* ---- 4. Scoped /lab/ Service Worker Registration ---- */
+  if(IS_LAB && "serviceWorker" in navigator){
+    window.addEventListener("load", function(){
+      try{
+        if(location.protocol === "http:" || location.protocol === "https:"){
+          navigator.serviceWorker.register("./sw.js", {scope: "./"}).then(function(reg){
+            stats.swScope = reg && reg.scope ? reg.scope : null;
+          }).catch(function(){});
+        }
+      }catch(e){}
+    });
+  }
+
+  /* ---- 5. Diagnostic & Verification API ---- */
+  window.__rrSpeed = {
+    stats: function(){
+      return {
+        namespace: stats.namespace,
+        idbAvailable: idbAvail,
+        cachedRanges: Object.keys(MEM_KV).length,
+        cacheHits: stats.cacheHits,
+        cacheMisses: stats.cacheMisses,
+        offlineReads: stats.offlineReads,
+        bgRefreshes: stats.bgRefreshes,
+        lastWarmBootMs: stats.lastWarmBootMs,
+        outboxPending: MEM_OUTBOX.length,
+        conflictsSaved: stats.conflictsSaved,
+        simulatedOffline: stats.simulatedOffline,
+        swScope: stats.swScope
+      };
+    },
+    simulateOffline: function(flag){
+      stats.simulatedOffline = Boolean(flag);
+      if(!stats.simulatedOffline && lastRawMcp) return flushOutbox(lastRawMcp);
+      return Promise.resolve({simulatedOffline: stats.simulatedOffline, outboxPending: MEM_OUTBOX.length});
+    },
+    flushOutbox: function(){
+      return lastRawMcp ? flushOutbox(lastRawMcp) : Promise.resolve({flushed:0, remaining:MEM_OUTBOX.length});
     }
   };
 })();
@@ -730,6 +1160,8 @@ async function pump(){
   QB=false;setStatus("ok","Saved "+hm());
 }
 async function reload(){ALL=await readRegistry();rebuild();drawAll();try{document.dispatchEvent(new CustomEvent("dy:refresh"))}catch(e){}}
+window.__rrBgReload=reload;
+window.__rrPatchItem=patchItem;
 function patchItem(id,p,act){
   var x=IDX[id];if(!x)return;var d={};
   Object.keys(p).forEach(function(k){if(String(x[k]||"")!==String(p[k]||""))d[k]=p[k]});
