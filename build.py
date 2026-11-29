@@ -9,7 +9,7 @@ assert '<head>\n' in src, "no <head> found"
 import hashlib, json
 RRV = hashlib.sha1(src.encode()).hexdigest()[:12]  # app version: the shim reloads the phone app when version.json differs
 app = src.replace('<head>\n', '<head>\n<meta name="robots" content="noindex,nofollow">\n'
-                  '<script>window.__RR_VER="' + RRV + '";window.__getRRBridge=function(){try{if(window.RRAndroid)return window.RRAndroid;if(window.parent&&window.parent!==window&&window.parent.RRAndroid)return window.parent.RRAndroid}catch(e){}return null};</script>\n<script src="rr-shim.js"></script>\n', 1)
+                  '<script>(function(){try{var t=window.localStorage;if(t)return}catch(e){}try{var M={},P={getItem:function(k){k=String(k);return Object.prototype.hasOwnProperty.call(M,k)?M[k]:null},setItem:function(k,v){M[String(k)]=String(v)},removeItem:function(k){delete M[String(k)]},clear:function(){M={}},key:function(i){var a=Object.keys(M);return a[i]||null}};Object.defineProperty(P,"length",{get:function(){return Object.keys(M).length}});var ls=Object.create(P);Object.defineProperty(window,"localStorage",{configurable:true,get:function(){return ls}})}catch(z){}})();window.__RR_VER="' + RRV + '";window.__getRRBridge=function(){try{if(window.RRAndroid)return window.RRAndroid;if(window.parent&&window.parent!==window&&window.parent.RRAndroid)return window.parent.RRAndroid}catch(e){}return null};</script>\n<script src="rr-shim.js"></script>\n', 1)
 here = pathlib.Path(__file__).parent
 (here / "app.html").write_text(app, encoding="utf-8")
 (here / "version.json").write_text(json.dumps({"v": RRV}), encoding="utf-8")
