@@ -2,43 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>RR Engineer — preview_lab (Demo Data)</title>
-  <style>
-    *{box-sizing:border-box}
-    html,body{margin:0;padding:0;height:100%;background:#0a0c10;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
-    #labBar{height:40px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#12151d;border-bottom:1px solid #262b38}
-    .badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.45);color:#fbbf24;font-size:11.5px;font-weight:700;letter-spacing:.4px}
-    .dot{width:7px;height:7px;border-radius:50%;background:#f59e0b}
-    .seg{display:inline-flex;background:#0a0c10;border:1px solid #262b38;border-radius:8px;padding:2px;gap:2px}
-    .seg button{border:0;background:transparent;color:#9aa3b8;font:600 12px/1 system-ui,sans-serif;padding:6px 12px;border-radius:6px;cursor:pointer;transition:background .15s,color .15s}
-    .seg button.on{background:#4772fa;color:#fff}
-    #stage{height:calc(100% - 40px);width:100%;display:flex;align-items:center;justify-content:center;background:#07080c}
-    #frame{width:100%;height:100%;border:0;background:#000;transition:width .22s ease,height .22s ease,border-radius .22s ease}
-    body.phone-mode #frame{width:390px;height:min(844px,calc(100% - 24px));border-radius:32px;border:6px solid #222633;box-shadow:0 24px 70px rgba(0,0,0,.75)}
-    @media(max-width:640px){.seg{display:none}body.phone-mode #frame{width:100%;height:100%;border:0;border-radius:0;box-shadow:none}}
-  </style>
+  <meta http-equiv="refresh" content="0; url=lab/" />
+  <title>Redirecting to RR Preview Lab (/lab/)…</title>
+  <script>location.replace("lab/" + location.search + location.hash);</script>
 </head>
-<body>
-  <div id="labBar">
-    <span class="badge"><span class="dot"></span>PREVIEW LAB &middot; DEMO DATA</span>
-    <div class="seg" role="group" aria-label="Viewport mode">
-      <button type="button" id="bDesk" class="on">Desktop</button>
-      <button type="button" id="bMob">Phone</button>
-    </div>
-  </div>
-  <div id="stage">
-    <iframe id="frame" src="lab_app.html" title="RR Engineer Preview Lab" allow="clipboard-write"></iframe>
-  </div>
-  <script>
-    var bD=document.getElementById("bDesk"), bM=document.getElementById("bMob");
-    function setMode(mob){
-      document.body.classList.toggle("phone-mode", mob);
-      bD.classList.toggle("on", !mob);
-      bM.classList.toggle("on", mob);
-    }
-    bD.onclick=function(){setMode(false)};
-    bM.onclick=function(){setMode(true)};
-  </script>
+<body style="background:#0a0c10;color:#9aa3b8;font:14px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0">
+  Redirecting to isolated <a href="lab/" style="color:#fbbf24;margin-left:6px">/lab/</a>…
 </body>
 </html>
