@@ -9,7 +9,7 @@ assert '<head>\n' in src, "no <head> found"
 import hashlib, json
 RRV = hashlib.sha1(src.encode()).hexdigest()[:12]  # app version: the shim reloads the phone app when version.json differs
 app = src.replace('<head>\n', '<head>\n<meta name="robots" content="noindex,nofollow">\n'
-                  '<script>window.RRV="' + RRV + '"</script>\n<script src="rr-shim.js"></script>\n', 1)
+                  '<script>window.__RR_VER="' + RRV + '";window.__getRRBridge=function(){try{if(window.RRAndroid)return window.RRAndroid;if(window.parent&&window.parent!==window&&window.parent.RRAndroid)return window.parent.RRAndroid}catch(e){}return null};</script>\n<script src="rr-shim.js"></script>\n', 1)
 here = pathlib.Path(__file__).parent
 (here / "app.html").write_text(app, encoding="utf-8")
 (here / "version.json").write_text(json.dumps({"v": RRV}), encoding="utf-8")

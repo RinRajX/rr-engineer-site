@@ -92,7 +92,7 @@
     return i}
   addEventListener("message",function(e){var d=e.data||{};if(d.rr==="inst"){var i=inst();if(i)i.style.display=d.can?"":"none"}});
   addEventListener("load",function(){inst();try{if(parent!==window)parent.postMessage({rr:"hello"},"*")}catch(x){}});
-  function upd(){if(!window.RRV)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
-    if(j&&j.v&&j.v!==window.RRV){try{if(parent!==window)parent.postMessage({rr:"reload"},"*");else location.reload()}catch(x){location.reload()}}}).catch(function(){})}
+  function upd(){var cv=window.__RR_VER;if(!cv)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
+    if(j&&j.v&&j.v!==cv){try{if(parent!==window)parent.postMessage({rr:"reload"},"*");else location.reload()}catch(x){location.reload()}}}).catch(function(){})}
   document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("#refresh"))upd()},true);
 })();
