@@ -7203,17 +7203,21 @@ html.mob #rrQjBtn span.k{display:none}
 }
 #rrCmdKList{max-height:min(58vh,410px);overflow-y:auto;padding:6px}
 .rr-ck-it{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:9px 11px;border-radius:9px;cursor:pointer;color:#e2e8f0;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:9px 12px;border-radius:9px;cursor:pointer;color:#e2e8f0;background:transparent;
+  transition:background .12s,color .12s;
 }
-.rr-ck-it:hover,.rr-ck-it.act{background:#2563eb;color:#fff}
-.rr-ck-it .l{min-width:0;flex:1}
-.rr-ck-it .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rr-ck-it .s{font-size:11.5px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rr-ck-it:hover,.rr-ck-it.act{background:#e2e8f0!important;color:#0f172a!important}
+.rr-ck-main{min-width:0;flex:1;display:block;background:transparent!important;padding:0!important}
+.rr-ck-title{font-weight:600;font-size:13.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f1f5f9}
+.rr-ck-sub{font-size:11.5px;line-height:1.35;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.rr-ck-it:hover .rr-ck-title,.rr-ck-it.act .rr-ck-title{color:#000!important}
+.rr-ck-it:hover .rr-ck-sub,.rr-ck-it.act .rr-ck-sub{color:#334155!important}
 .rr-ck-bdg{
-  flex:none;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;
-  background:rgba(255,255,255,.12);text-transform:uppercase;letter-spacing:.3px;
+  flex:none;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:999px;
+  background:rgba(255,255,255,.12);color:#e2e8f0;text-transform:uppercase;letter-spacing:.3px;
 }
+.rr-ck-it:hover .rr-ck-bdg,.rr-ck-it.act .rr-ck-bdg{background:rgba(15,23,42,.12)!important;color:#000!important}
 #rrCmdKFoot{
   padding:7px 14px;border-top:1px solid #232a3b;font-size:11.5px;color:#94a3b8;
   display:flex;justify-content:space-between;gap:8px;
@@ -7425,7 +7429,7 @@ html.mob #rrQjBtn span.k{display:none}
     if(ckIdx >= ckItems.length) ckIdx = 0;
     if(ckIdx < 0) ckIdx = ckItems.length - 1;
     box.innerHTML = ckItems.map(function(it, i){
-      return '<div class="rr-ck-it'+(i===ckIdx?' act':'')+'" data-cki="'+i+'"><div class="l"><div class="t">'+escHtml(it.title)+'</div><div class="s">'+escHtml(it.sub)+'</div></div><span class="rr-ck-bdg">'+escHtml(it.badge)+'</span></div>';
+      return '<div class="rr-ck-it'+(i===ckIdx?' act':'')+'" data-cki="'+i+'"><div class="rr-ck-main"><div class="rr-ck-title">'+escHtml(it.title)+'</div><div class="rr-ck-sub">'+escHtml(it.sub)+'</div></div><span class="rr-ck-bdg">'+escHtml(it.badge)+'</span></div>';
     }).join("");
   }
 
