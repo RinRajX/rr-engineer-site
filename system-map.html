@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RR Engineer — Start-to-End Pipeline Flow</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root{--background:#0b0e14;--card:#141923;--border:#262d3d;--foreground:#f1f5f9;--muted-foreground:#94a3b8;--code-foreground:#93c5fd;--primary:#4772fa;--primary-foreground:#ffffff;--accent:#38bdf8;--warning:#f59e0b;}
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+    #viewport {
+      position: relative;
+      flex: 1;
+      overflow: auto;
+      background:
+        radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--border) 55%, transparent) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+    #stage {
+      position: relative;
+      min-width: 100%;
+      min-height: 100%;
+      padding: 36px 56px 140px 44px;
+      display: inline-flex;
+      align-items: flex-start;
+    }
+    #pipeSvg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      overflow: visible;
+    }
+    .pipe-bg {
+      fill: none;
+      stroke: var(--border);
+      stroke-width: 2.2;
+      opacity: 0.6;
+      transition: opacity 0.18s ease;
+    }
+    .pipe-flow {
+      fill: none;
+      stroke: var(--primary);
+      stroke-width: 3.2;
+      stroke-linecap: round;
+      stroke-dasharray: 7 13;
+      opacity: 0;
+      animation: none;
+      transition: opacity 0.18s ease;
+    }
+    .pipe-lab { stroke: var(--warning); }
+    .pipe-hot {
+      opacity: 1 !important;
+      animation: waterFlow 0.7s linear infinite;
+    }
+    @keyframes waterFlow {
+      from { stroke-dashoffset: 40; }
+      to   { stroke-dashoffset: 0; }
+    }
+
+    /* Pipeline columns (Left -> Right) and Waterfall rows (Top -> Down) */
+    #flowWrap {
+      display: flex;
+      flex-direction: row;
+      gap: 64px;
+      align-items: stretch;
+      position: relative;
+      z-index: 2;
+    }
+    #flowWrap.dir-td {
+      flex-direction: column;
+      gap: 56px;
+    }
+    .stage-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 235px;
+    }
+    #flowWrap.dir-td .stage-col {
+      min-width: auto;
+    }
+    .stage-nodes {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      justify-content: center;
+      flex: 1;
+    }
+    #flowWrap.dir-td .stage-nodes {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: flex-start;
+    }
+    .p-node {
+      width: 235px;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 13px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.18s ease;
+    }
+    .p-node:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: 0 6px 20px color-mix(in srgb, var(--primary) 18%, transparent);
+    }
+    .p-node.is-lab {
+      border-style: dashed;
+      border-color: var(--warning);
+    }
+    .p-node.is-real {
+      border-color: color-mix(in srgb, var(--primary) 65%, var(--border));
+    }
+    .p-node.node-dim { opacity: 0.3; }
+    .p-node.node-active {
+      border-color: var(--primary) !important;
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 38%, transparent);
+    }
+    .p-node.node-linked {
+      border-color: var(--accent) !important;
+    }
+    .sub-list {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .sub-item {
+      font-size: 11px;
+      padding: 5px 8px;
+      border-radius: 7px;
+      background: var(--background);
+      border: 1px solid var(--border);
+      color: var(--foreground);
+      line-height: 1.3;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased flex flex-col h-screen">
+
+  <!-- Top Toolbar -->
+  <header class="flex flex-wrap items-center justify-between gap-3 px-5 py-3 bg-[var(--card)] border-b border-[var(--border)] shrink-0">
+    <div>
+      <h1 class="text-base font-bold tracking-tight">RR Engineer — True Start-to-End Pipeline Flow</h1>
+      <p class="text-xs text-[var(--muted-foreground)]">
+        Follow the flow left &rarr; right: <b>Design</b> &rarr; <b>Host/Build</b> &rarr; <b>Frontend</b> &rarr; <b>Middle Connectors</b> &rarr; <b>Backend (Real Data)</b>. <b>Hover</b> for water flow &amp; details · <b>Click</b> any box to expand inside · <b>Ctrl+Scroll</b> zoom · <b>Right-drag</b> pan.
+      </p>
+    </div>
+    <div class="flex items-center gap-2 text-xs">
+      <button id="btnZoom" title="Click to reset zoom (Ctrl + Scroll)" class="px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer font-mono tabular-nums">100%</button>
+      <button id="btnLayout" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer font-semibold">Flow: Left &rarr; Right</button>
+      <button id="btnExpand" class="px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer font-medium">Expand All</button>
+      <button id="btnCollapse" class="px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer font-medium">Collapse All</button>
+    </div>
+  </header>
+
+  <!-- Pan & Zoom Canvas -->
+  <main id="viewport">
+    <div id="stage">
+      <svg id="pipeSvg"></svg>
+      <div id="flowWrap"></div>
+    </div>
+  </main>
+
+  <!-- Bottom Live Explanation Bar -->
+  <footer class="shrink-0 bg-[var(--card)] border-t border-[var(--border)] px-5 py-3.5">
+    <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
+      <div class="md:col-span-4 space-y-1">
+        <div class="flex items-center gap-2">
+          <span id="insBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--background)] border border-[var(--border)]">Start &rarr; End</span>
+          <span id="insStage" class="text-xs text-[var(--muted-foreground)] truncate">Hover any box</span>
+        </div>
+        <div id="insTitle" class="text-sm font-bold">End-to-End RR Engineer Pipeline</div>
+        <div id="insWhere" class="text-[11px] font-mono text-[var(--code-foreground)] break-all"></div>
+      </div>
+      <div class="md:col-span-8 space-y-1">
+        <p id="insSummary" class="text-xs leading-relaxed text-[var(--foreground)]">
+          Hover over any box to light up its exact upstream and downstream water-flow pipes from start to end. Click any box to expand or collapse what's inside it.
+        </p>
+        <ul id="insBullets" class="text-xs text-[var(--muted-foreground)] list-disc pl-4 space-y-0.5 hidden"></ul>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const STAGES = [
+      {
+        title: "1. DESIGN SAFELY",
+        sub: "Dummy data only",
+        nodes: [
+          {
+            id: "preview_lab",
+            label: "preview_lab (lab.html)",
+            sub: "UI Playground · [Desktop | Phone]",
+            badge: "DEMO DATA",
+            lab: true,
+            stage: "Stage 1 · Design Safely",
+            summary: "Where every UI/UX change starts. Uses ~15 fake demo items so your real notes and daily app are never at risk.",
+            bullets: [
+              "Has an amber 'PREVIEW LAB · DEMO DATA' badge so you never confuse it with Live.",
+              "Only when you say 'Approved / Ship it' does the water flow forward to Stage 2 (GitHub)."
+            ],
+            where: "https://rinrajx.github.io/rr-engineer-site/lab.html  |  WORK DRIVE > RR Engineer > preview_lab/",
+            items: [
+              "lab.html (Desktop | Phone switcher)",
+              "lab_app.html (~4 KB dummy data)",
+              "Approval Gate (RR_Update_Everywhere_Checklist v1.2)"
+            ]
+          }
+        ]
+      },
+      {
+        title: "2. HOST & BUILD",
+        sub: "GitHub Cloud",
+        nodes: [
+          {
+            id: "gh_site",
+            label: "rr-engineer-site",
+            sub: "GitHub Pages Web Server (Public)",
+            badge: "Web Host",
+            stage: "Stage 2 · Host & Build",
+            summary: "Free cloud server storing app.html (all unused AA/AK files deleted). One push here updates BOTH Live Website AND Android APK.",
+            bullets: [
+              "Zero personal notes stored here—only the empty UI interface code.",
+              "Also serves lab.html for preview_lab."
+            ],
+            where: "https://github.com/RinRajX/rr-engineer-site",
+            items: [
+              "app.html (1 clean live UI)",
+              "masterbook.html (AI Master Book)",
+              "rr-shim.js & version.json",
+              "lab.html & lab_app.html"
+            ]
+          },
+          {
+            id: "gh_android",
+            label: "rr-engineer-android",
+            sub: "Cloud APK Builder (Private)",
+            badge: "APK Builder",
+            stage: "Stage 2 · Host & Build",
+            summary: "Private repo holding your Kotlin Android shell + GitHub Actions workflow that compiles & signs RR-Engineer.apk in the cloud.",
+            bullets: [
+              "Fixed signing key in secret RR_KEYSTORE_B64 so every future APK updates cleanly in-place.",
+              "Only needs a rebuild when native Android Kotlin code changes."
+            ],
+            where: "https://github.com/RinRajX/rr-engineer-android (private)",
+            items: [
+              "MainActivity.kt (WebView + Knox + Back)",
+              "AlarmScheduler / AlarmActivity (Lock-screen alarms)",
+              "GitHub Actions → signed RR-Engineer.apk v1.1.0",
+              "Local copy: .gemini/antigravity/scratch/rr-engineer-android"
+            ]
+          }
+        ]
+      },
+      {
+        title: "3. FRONTEND (YOU TAP)",
+        sub: "Your daily screens",
+        nodes: [
+          {
+            id: "website",
+            label: "Live Website (app.html)",
+            sub: "Chrome / Edge on PC & Phone",
+            badge: "Live UI",
+            stage: "Stage 3 · Frontend",
+            summary: "Your main responsive web dashboard. Sends every edit right into the Middle Connector (Apps Script).",
+            bullets: [
+              "Same single file adapts automatically to Desktop and Mobile.",
+              "MindSpace (Brain icon), RR Engineer tree, and Prompt Library all in one place."
+            ],
+            where: "https://rinrajx.github.io/rr-engineer-site/app.html",
+            items: [
+              "Tab 1: MindSpace (Notes, Pinned Tiles, Mind Map, Master Book)",
+              "Tab 2: RR Engineer (Production, Master, AI Foundation)",
+              "Tab 3: Prompt Library (39 active + 8 archived)"
+            ]
+          },
+          {
+            id: "apk",
+            label: "Android APK (v1.1.0)",
+            sub: "Native Phone App (wraps Website)",
+            badge: "Phone App",
+            stage: "Stage 3 · Frontend",
+            summary: "Installable Android app on your Samsung phone wrapping Live Website (LOAD_NO_CACHE = instant auto-updates).",
+            bullets: [
+              "Adds Android OS superpowers: RR icon, Samsung Knox fingerprint, native Back gesture, MediaStore Downloads, Share-to-RR, and lock-screen Alarms."
+            ],
+            where: "Phone App  |  APK in WORK DRIVE > RR Engineer > Dashboard > RR-Engineer.apk",
+            items: [
+              "Loads live app.html automatically",
+              "Samsung Knox Biometric Lock",
+              "Native Back Gesture (__rrHandleBack)",
+              "MediaStore Downloads & Share-to-RR",
+              "Exact Lock-Screen Alarm Engine"
+            ]
+          },
+          {
+            id: "chat_previews",
+            label: "In-Chat Previews",
+            sub: "Antigravity (/rr) & Claude",
+            badge: "Preview",
+            stage: "Stage 3 · Frontend",
+            summary: "Quick side-pane views inside Antigravity (/rr) and Claude so you can see RR Engineer next to AI chat.",
+            bullets: [
+              "Antigravity (/rr) packs an offline snapshot (edits stay in-memory).",
+              "Claude artifact is an optional Claude.ai mirror."
+            ],
+            where: "rr_engineer_dashboard.html  &  claude.ai/artifact/...",
+            items: [
+              "Antigravity /rr skill (build_exact_rr.ps1)",
+              "Claude.ai RR artifact",
+              "External Claude bridges: Miro & TickTick"
+            ]
+          }
+        ]
+      },
+      {
+        title: "4. MIDDLE CONNECTORS",
+        sub: "Between Frontend & Backend",
+        nodes: [
+          {
+            id: "apps_script",
+            label: "RR Site Backend",
+            sub: "Google Apps Script (Data Waiter)",
+            badge: "Live Pipe",
+            stage: "Stage 4 · Middle Connectors",
+            summary: "Sits directly between your Live Website / Android APK and your Google Sheet—carries all saves, loads, and file uploads securely.",
+            bullets: [
+              "Authenticated with your personal access key saved in browser/app.",
+              "Runs for $0 on Google's servers."
+            ],
+            where: "WORK DRIVE > RR Engineer > Dashboard > RR Site Backend",
+            items: [
+              "Reads & writes RR Engineer Database Sheet",
+              "Uploads files to RR Dashboard Uploads/",
+              "Uses access key (rrSiteKey)"
+            ]
+          },
+          {
+            id: "coco_ai",
+            label: "Coco + AI Connectors",
+            sub: "gdrive · gsheets · gdocs · gh CLI",
+            badge: "AI Bridge",
+            stage: "Stage 4 · Middle Connectors",
+            summary: "Your digital mind layer + authenticated CLIs giving Antigravity, Claude, Gemini & ChatGPT direct control over Drive, Sheets, Docs, and GitHub.",
+            bullets: [
+              "Uses Parent RAG (Coco_Drive_Index.md) to jump directly to exact files without token bloat.",
+              "Also connects Google Cloud Developer Knowledge MCP (project rinkesh-dev-knowledge-2026)."
+            ],
+            where: "Antigravity Plugins + Local Skills (.gemini/config/skills/)",
+            items: [
+              "gdrive, gsheets, gdocs, gcalendar, gslides CLIs",
+              "GitHub CLI (gh) → pushes to all 3 repos",
+              "Google Cloud ADC + Developer Knowledge MCP"
+            ]
+          }
+        ]
+      },
+      {
+        title: "5. BACKEND (REAL DATA)",
+        sub: "Single Source of Truth + Backup",
+        nodes: [
+          {
+            id: "sheet",
+            label: "RR Engineer Database",
+            sub: "1 Google Sheet (14 Tabs) + 1 Doc",
+            badge: "REAL DATA",
+            real: true,
+            stage: "Stage 5 · Backend (Real Data)",
+            summary: "Your single real database holding 100% of your actual notes, RR tree, prompts, lock settings, Mind Maps, and Coco memory.",
+            bullets: [
+              "Never touched by preview_lab—only updated via Apps Script or Coco.",
+              "Storage rule: 1 Sheet + 1 Blueprint Doc (legacy 'WEBSITE TEST COPY' is unused and safe to trash anytime)."
+            ],
+            where: "WORK DRIVE > RR Engineer > Dashboard > RR Engineer Database",
+            items: [
+              "Registry & TickTick (MindSpace + RR Tree)",
+              "Library (39 active + 8 archived prompts)",
+              "Settings (ui:locks, bk:dy, bk:rr)",
+              "Maps, Files, Changes, Sources, Continue",
+              "Coco Memory & Coco Knowledge",
+              "RR Engineer Database (Blueprint Doc)"
+            ]
+          },
+          {
+            id: "drive_folders",
+            label: "WORK DRIVE Folders",
+            sub: "Dashboard · Coco · Knowledge · Lab",
+            badge: "Hard Drive",
+            real: true,
+            stage: "Stage 5 · Backend (Real Data)",
+            summary: "Your organized 3-layer Google Drive home storing Coco's live brain, your ~420-book Reel KB, AI Usage Hub, and Business/Personal docs.",
+            bullets: [
+              "Coco's live brain runs from WORK DRIVE > RR Engineer > Coco/.",
+              "Hiring CVs, forms, and raw videos are excluded from indexing."
+            ],
+            where: "Google Drive > WORK DRIVE > RR Engineer/",
+            items: [
+              "Dashboard/ (Sheet, Doc, Apps Script, APK, Checklist)",
+              "Coco/ (Context, Charter, OS, Reminders, Drive Index)",
+              "Knowledge/ (Reel Module KB + AI Usage Hub)",
+              "preview_lab/ (lab.html & lab_app.html)",
+              "Business/ (Biba & Divine) & Personal/"
+            ]
+          },
+          {
+            id: "gh_coco",
+            label: "RinRajX/coco (Backup)",
+            sub: "Private GitHub Version History",
+            badge: "Backup Only",
+            stage: "Stage 5 · Backend Backup",
+            summary: "Private GitHub locker that mirrors Coco's .md files from Google Drive so you always have version history and rollback.",
+            bullets: [
+              "Backup only—Coco's live brain lives in Google Drive."
+            ],
+            where: "https://github.com/RinRajX/coco (private)",
+            items: [
+              "Mirrors all 8+ Coco .md brain files",
+              "Full Git commit history for rollback"
+            ]
+          }
+        ]
+      }
+    ];
+
+    // Directed Start -> End water pipes!
+    const PIPES = [
+      { a: "preview_lab", b: "gh_site", lab: true },
+      { a: "gh_site", b: "website" },
+      { a: "gh_site", b: "apk" },
+      { a: "gh_android", b: "apk" },
+      { a: "website", b: "apps_script" },
+      { a: "apk", b: "apps_script" },
+      { a: "chat_previews", b: "coco_ai" },
+      { a: "apps_script", b: "sheet" },
+      { a: "apps_script", b: "drive_folders" },
+      { a: "coco_ai", b: "sheet" },
+      { a: "coco_ai", b: "drive_folders" },
+      { a: "drive_folders", b: "gh_coco" }
+    ];
+
+    const nodeMap = {};
+    STAGES.forEach(st => st.nodes.forEach(n => { nodeMap[n.id] = n; }));
+
+    let isTopDown = false;
+    let zoom = 1;
+    let hoveredId = null;
+    const expanded = {};
+    let pipeEls = [];
+
+    function renderFlow() {
+      const wrap = document.getElementById("flowWrap");
+      wrap.className = isTopDown ? "dir-td" : "";
+      wrap.innerHTML = "";
+
+      STAGES.forEach(st => {
+        const col = document.createElement("div");
+        col.className = "stage-col";
+
+        const head = document.createElement("div");
+        head.className = "px-1 pb-1 border-b border-[var(--border)]";
+        head.innerHTML = `
+          <div class="text-[11px] font-bold uppercase tracking-wider text-[var(--foreground)]">${st.title}</div>
+          <div class="text-[11px] text-[var(--muted-foreground)]">${st.sub}</div>
+        `;
+        col.appendChild(head);
+
+        const list = document.createElement("div");
+        list.className = "stage-nodes";
+
+        st.nodes.forEach(n => {
+          const isOpen = !!expanded[n.id];
+          const card = document.createElement("button");
+          card.type = "button";
+          card.dataset.id = n.id;
+          card.className = "p-node"
+            + (n.lab ? " is-lab" : "")
+            + (n.real ? " is-real" : "");
+
+          let html = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold text-xs leading-snug">${n.label}</span>
+              <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] shrink-0">${n.badge}</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 mt-1">
+              <span class="text-[11px] text-[var(--muted-foreground)] leading-snug">${n.sub}</span>
+              <span class="w-5 h-5 rounded bg-[var(--background)] border border-[var(--border)] inline-flex items-center justify-center text-[11px] font-bold shrink-0">${isOpen ? "−" : "+"}</span>
+            </div>
+          `;
+          if (isOpen && n.items && n.items.length) {
+            html += `<div class="sub-list">${n.items.map(it => `<div class="sub-item">${it}</div>`).join("")}</div>`;
+          }
+          card.innerHTML = html;
+
+          card.addEventListener("mouseenter", () => {
+            hoveredId = n.id;
+            showInfo(n.id);
+            highlightFlow(n.id);
+          });
+          card.addEventListener("mouseleave", () => {
+            hoveredId = null;
+            highlightFlow(null);
+          });
+          card.addEventListener("click", () => {
+            expanded[n.id] = !expanded[n.id];
+            renderFlow();
+            showInfo(n.id);
+          });
+
+          list.appendChild(card);
+        });
+
+        col.appendChild(list);
+        wrap.appendChild(col);
+      });
+
+      requestAnimationFrame(drawPipes);
+    }
+
+    function showInfo(id) {
+      const n = nodeMap[id];
+      if (!n) return;
+      document.getElementById("insBadge").textContent = n.badge;
+      document.getElementById("insStage").textContent = n.stage;
+      document.getElementById("insTitle").textContent = n.label;
+      document.getElementById("insWhere").textContent = n.where;
+      document.getElementById("insSummary").textContent = n.summary;
+      const ul = document.getElementById("insBullets");
+      ul.innerHTML = (n.bullets || []).map(b => `<li>${b}</li>`).join("");
+      ul.classList.toggle("hidden", !(n.bullets && n.bullets.length));
+    }
+
+    function drawPipes() {
+      const stage = document.getElementById("stage");
+      const svg = document.getElementById("pipeSvg");
+      const sRect = stage.getBoundingClientRect();
+      const inv = 1 / zoom;
+      svg.setAttribute("viewBox", `0 0 ${sRect.width * inv} ${sRect.height * inv}`);
+      svg.innerHTML = "";
+      pipeEls = [];
+
+      const rects = {};
+      stage.querySelectorAll(".p-node").forEach(el => { rects[el.dataset.id] = el.getBoundingClientRect(); });
+
+      PIPES.forEach(({ a, b, lab }) => {
+        const ra = rects[a], rb = rects[b];
+        if (!ra || !rb) return;
+        let x1, y1, x2, y2, d;
+        const sameCol = Math.abs((ra.left + ra.width / 2) - (rb.left + rb.width / 2)) < 40;
+        if (isTopDown || sameCol) {
+          x1 = (ra.left - sRect.left + ra.width / 2) * inv;
+          y1 = (ra.bottom - sRect.top) * inv;
+          x2 = (rb.left - sRect.left + rb.width / 2) * inv;
+          y2 = (rb.top - sRect.top) * inv;
+          const dy = Math.max(18, Math.abs(y2 - y1) * 0.5);
+          d = `M ${x1} ${y1} C ${x1} ${y1 + dy}, ${x2} ${y2 - dy}, ${x2} ${y2}`;
+        } else {
+          x1 = (ra.right - sRect.left) * inv;
+          y1 = (ra.top - sRect.top + ra.height / 2) * inv;
+          x2 = (rb.left - sRect.left) * inv;
+          y2 = (rb.top - sRect.top + rb.height / 2) * inv;
+          const dx = Math.max(26, Math.abs(x2 - x1) * 0.5);
+          d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+        }
+
+        const bg = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        bg.setAttribute("d", d);
+        bg.setAttribute("class", "pipe-bg");
+
+        const flow = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        flow.setAttribute("d", d);
+        flow.setAttribute("class", "pipe-flow" + (lab ? " pipe-lab" : ""));
+
+        svg.appendChild(bg);
+        svg.appendChild(flow);
+        pipeEls.push({ a, b, bg, flow });
+      });
+      highlightFlow(hoveredId);
+    }
+
+    function highlightFlow(id) {
+      const cards = [...document.querySelectorAll(".p-node")];
+      if (!id) {
+        cards.forEach(c => c.classList.remove("node-active", "node-linked", "node-dim"));
+        pipeEls.forEach(e => { e.flow.classList.remove("pipe-hot"); e.bg.style.opacity = "0.6"; });
+        return;
+      }
+      // Trace FULL upstream & downstream connected flow!
+      const up = new Set([id]), down = new Set([id]);
+      let changed = true;
+      while (changed) {
+        changed = false;
+        PIPES.forEach(p => {
+          if (up.has(p.b) && !up.has(p.a)) { up.add(p.a); changed = true; }
+          if (down.has(p.a) && !down.has(p.b)) { down.add(p.b); changed = true; }
+        });
+      }
+      const linked = new Set([...up, ...down]);
+      cards.forEach(c => {
+        const cid = c.dataset.id;
+        c.classList.remove("node-active", "node-linked", "node-dim");
+        if (cid === id) c.classList.add("node-active");
+        else if (linked.has(cid)) c.classList.add("node-linked");
+        else c.classList.add("node-dim");
+      });
+      pipeEls.forEach(e => {
+        const hot = (up.has(e.a) && up.has(e.b)) || (down.has(e.a) && down.has(e.b));
+        e.flow.classList.toggle("pipe-hot", hot);
+        e.bg.style.opacity = hot ? "0.95" : "0.14";
+      });
+    }
+
+    function applyZoom(next) {
+      zoom = Math.max(0.4, Math.min(2.0, Math.round(next * 100) / 100));
+      const st = document.getElementById("stage");
+      st.style.transformOrigin = "0 0";
+      st.style.transform = `scale(${zoom})`;
+      document.getElementById("btnZoom").textContent = Math.round(zoom * 100) + "%";
+      requestAnimationFrame(drawPipes);
+    }
+
+    const vp = document.getElementById("viewport");
+    vp.addEventListener("wheel", e => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      applyZoom(zoom + (e.deltaY < 0 ? 0.1 : -0.1));
+    }, { passive: false });
+
+    // Right-click + drag panning (Miro style)
+    let panOn = false, panX = 0, panY = 0, panSL = 0, panST = 0;
+    vp.addEventListener("contextmenu", e => e.preventDefault());
+    vp.addEventListener("mousedown", e => {
+      if (e.button !== 2) return;
+      e.preventDefault();
+      panOn = true; panX = e.clientX; panY = e.clientY;
+      panSL = vp.scrollLeft; panST = vp.scrollTop;
+      vp.style.cursor = "grabbing";
+      document.body.style.userSelect = "none";
+    });
+    window.addEventListener("mousemove", e => {
+      if (!panOn) return;
+      vp.scrollLeft = panSL - (e.clientX - panX);
+      vp.scrollTop = panST - (e.clientY - panY);
+    });
+    window.addEventListener("mouseup", e => {
+      if (!panOn || e.button !== 2) return;
+      panOn = false; vp.style.cursor = ""; document.body.style.userSelect = "";
+    });
+
+    document.getElementById("btnZoom").onclick = () => applyZoom(1);
+    document.getElementById("btnLayout").onclick = () => {
+      isTopDown = !isTopDown;
+      document.getElementById("btnLayout").textContent = isTopDown ? "Flow: Top → Down" : "Flow: Left → Right";
+      renderFlow();
+    };
+    document.getElementById("btnExpand").onclick = () => {
+      Object.keys(nodeMap).forEach(k => { expanded[k] = true; });
+      renderFlow();
+    };
+    document.getElementById("btnCollapse").onclick = () => {
+      Object.keys(nodeMap).forEach(k => { expanded[k] = false; });
+      renderFlow();
+    };
+
+    new ResizeObserver(() => drawPipes()).observe(document.getElementById("stage"));
+    window.addEventListener("resize", drawPipes);
+    renderFlow();
+  </script>
+</body>
+</html>
