@@ -150,7 +150,8 @@
   var nowMs = function(){return (typeof performance!=="undefined"&&performance.now)?performance.now():Date.now()};
   var IS_LAB = false;
   try{IS_LAB = location.pathname.indexOf("/lab/")!==-1 || /lab_app\.html/i.test(location.pathname)}catch(e){}
-  var NS = IS_LAB ? "lab:" : "live:";
+  var IS_ARTIFACT = Boolean(window.__RR_ARTIFACT);
+  var NS = IS_ARTIFACT ? "artifact:" : (IS_LAB ? "lab:" : "live:");
 
   /* ---- 1. Sandbox-Safe IndexedDB + In-Memory Mirror (RRStore) ---- */
   var MEM_KV = Object.create(null);
@@ -161,6 +162,7 @@
 
   var hydrateReady = (function initIDB(){
     return new Promise(function(resolve){
+      if(IS_ARTIFACT){resolve(false);return}
       var idb = null;
       try{idb = window.indexedDB}catch(e){idb = null}
       if(!idb){resolve(false);return}
@@ -1160,7 +1162,21 @@ async function pump(){
   QB=false;setStatus("ok","Saved "+hm());
 }
 async function reload(){ALL=await readRegistry();rebuild();drawAll();try{document.dispatchEvent(new CustomEvent("dy:refresh"))}catch(e){}}
-window.__rrBgReload=reload;
+var __bgReloadTimer=null;
+function __isUserTyping(){
+  function checkDoc(d){try{var a=d&&d.activeElement;if(!a)return false;var t=(a.tagName||"").toUpperCase();return t==="INPUT"||t==="TEXTAREA"||a.isContentEditable}catch(e){return false}}
+  if(checkDoc(document))return true;
+  var fs=["dyDeskF","dyMobF","libFrame"];
+  for(var i=0;i<fs.length;i++){var f=$(fs[i]);if(f&&checkDoc(f.contentDocument))return true}
+  return false;
+}
+window.__rrBgReload=function(){
+  clearTimeout(__bgReloadTimer);
+  __bgReloadTimer=setTimeout(function retryBg(){
+    if(QB||__isUserTyping()){__bgReloadTimer=setTimeout(retryBg,2000);return}
+    reload().catch(function(){});
+  },350);
+};
 window.__rrPatchItem=patchItem;
 window.__rrShell={
   getAll:function(){return ALL.filter(function(x){return !isArch(x)&&!HIDE[x.ID]}).map(function(x){var sp=SP[x.ID]||spOf(x);return{id:x.ID,name:x.Name||"",details:x.Details||"",tags:x.Tags||"",type:x.Type||"",status:x.Status||"",version:x.Version||"",link:x.Link||"",sp:sp,isBox:isBox(x),path:pathNames(x.ID,sp)}})},
