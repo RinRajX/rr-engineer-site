@@ -1,5 +1,5 @@
 /* RR Engineer Preview Lab Service Worker — STRICTLY SCOPED TO /lab/ ONLY */
-const LAB_VER = "v2.0-lab-w4-sheets";
+const LAB_VER = "v2.0-lab-w4-sheets2";
 const CACHE_NAME = 'rr-lab-shell-' + LAB_VER;
 const SHELL_ASSETS = ['./', './index.html', './lab_app.html', './masterbook.html'];
 
